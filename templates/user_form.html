@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ user.username }}{% endblock %}
+
+{% block content %}
+<a class="back" href="{{ url_for('user_detail', user_id=user.id) }}">&larr; back to profile</a>
+
+<form class="card form narrow" method="post">
+  <h1>{{ 'Your account' if user.id == current_user.id else 'Edit ' ~ user.username }}</h1>
+
+  <label>Username
+    <input name="username" value="{{ form.get('username', '') }}" required>
+  </label>
+
+  <label>New password <span class="muted">(leave blank to keep it)</span>
+    <input type="password" name="password" autocomplete="new-password">
+  </label>
+  <label>New password again
+    <input type="password" name="confirm" autocomplete="new-password">
+  </label>
+
+  {% if current_user.is_admin %}
+    <label class="check">
+      <input type="checkbox" name="is_admin" {% if form.get('is_admin') %}checked{% endif %}>
+      Admin
+    </label>
+  {% endif %}
+
+  <div class="actions">
+    <button class="btn">Save</button>
+  </div>
+</form>
+{% endblock %}

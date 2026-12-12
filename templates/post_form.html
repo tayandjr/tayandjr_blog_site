@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit post' if post else 'New post' }}{% endblock %}
+
+{% block content %}
+<a class="back" href="{{ url_for('post_detail', post_id=post.id) if post else url_for('index') }}">&larr; never mind</a>
+
+<form class="card form" method="post" enctype="multipart/form-data">
+  <h1>{{ 'Edit your post' if post else "What's on your mind?" }}</h1>
+
+  {% if not post %}
+    {% if current_user.is_authenticated %}
+      <p class="muted">Posting as <strong>{{ current_user.username }}</strong></p>
+    {% else %}
+      <label>Your name
+        <input name="username" value="{{ form.get('username', '') }}" placeholder="e.g. sam_k" required>
+        <small>No account needed. <a href="{{ url_for('login', next=request.path) }}">Log in</a> if you have one.</small>
+      </label>
+    {% endif %}
+  {% endif %}
+
+  <label>Title
+    <input name="title" value="{{ form.get('title', '') }}" maxlength="200" placeholder="Give it a name">
+  </label>
+
+  <label>Write it here...
+    <textarea name="content" rows="14" placeholder="Start typing...">{{ form.get('content', '') }}</textarea>
+  </label>
+
+  <label class="upload">...or upload a .txt / .md file
+    <input type="file" name="upload" accept=".txt,.md">
+    <small>An uploaded file replaces whatever is in the box above. If you leave the title blank we'll use the file name.</small>
+  </label>
+
+  {% if post %}
+    <label>Authors
+      <input name="authors" value="{{ form.get('authors', '') }}" placeholder="alice, bob">
+      <small>Separate names with commas.</small>
+    </label>
+  {% else %}
+    <label>Co-authors <span class="muted">(optional)</span>
+      <input name="coauthors" value="{{ form.get('coauthors', '') }}" placeholder="alice, bob">
+      <small>Wrote this with someone? Add their names, separated by commas.</small>
+    </label>
+  {% endif %}
+
+  <div class="actions">
+    <button class="btn">{{ 'Save changes' if post else 'Publish' }}</button>
+  </div>
+</form>
+{% endblock %}

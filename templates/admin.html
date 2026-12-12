@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Admin{% endblock %}
+
+{% block content %}
+<section class="hello">
+  <h1>Admin</h1>
+  <p class="muted">Keeping an eye on things.</p>
+</section>
+
+<div class="stats">
+  <div class="card stat"><span>{{ stats.posts }}</span>posts</div>
+  <div class="card stat"><span>{{ stats.comments }}</span>comments</div>
+  <div class="card stat"><span>{{ stats.users }}</span>people</div>
+  <div class="card stat"><span>{{ stats.registered }}</span>with accounts</div>
+  <div class="card stat"><span>{{ stats.admins }}</span>admins</div>
+</div>
+
+<section class="card">
+  <h2>People</h2>
+  <table class="table">
+    <thead><tr><th>Name</th><th>Type</th><th>Posts</th><th>Comments</th><th>Joined</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+      <tr>
+        <td><a href="{{ url_for('user_detail', user_id=u.id) }}">{{ u.username }}</a></td>
+        <td>{% if u.is_admin %}<span class="tag">admin</span>{% elif u.is_registered %}member{% else %}<span class="tag tag-soft">guest</span>{% endif %}</td>
+        <td>{{ u.posts | length }}</td>
+        <td>{{ u.comments | length }}</td>
+        <td>{{ u.created_at | dt('%b %d, %Y') }}</td>
+        <td class="row-actions">
+          {% if u.is_registered %}
+            <form method="post" action="{{ url_for('toggle_admin', user_id=u.id) }}" class="inline">
+              <button class="linkish">{{ 'remove admin' if u.is_admin else 'make admin' }}</button>
+            </form>
+          {% endif %}
+          <a href="{{ url_for('edit_user', user_id=u.id) }}">edit</a>
+          <form method="post" action="{{ url_for('delete_user', user_id=u.id) }}" class="inline"
+                onsubmit="return confirm('Delete {{ u.username }}?');">
+            <input type="hidden" name="next" value="{{ url_for('admin_dashboard') }}">
+            <button class="linkish danger">delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div class="two-col">
+  <section class="card">
+    <h2>Recent posts</h2>
+    {% for p in recent_posts %}
+      <div class="admin-row">
+        <a href="{{ url_for('post_detail', post_id=p.id) }}">{{ p.title }}</a>
+        <span class="muted">{{ p.authors | map(attribute='username') | join(', ') }}</span>
+        <span class="row-actions">
+          <a href="{{ url_for('edit_post', post_id=p.id) }}">edit</a>
+          <form method="post" action="{{ url_for('delete_post', post_id=p.id) }}" class="inline"
+                onsubmit="return confirm('Delete this post?');">
+            <button class="linkish danger">delete</button>
+          </form>
+        </span>
+      </div>
+    {% else %}
+      <p class="muted">Nothing yet.</p>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <h2>Recent comments</h2>
+    {% for c in recent_comments %}
+      <div class="admin-row">
+        <span>"{{ c.content | truncate(60) }}"</span>
+        <span class="muted">{{ c.author.username }} on <a href="{{ url_for('post_detail', post_id=c.post_id) }}#comment-{{ c.id }}">{{ c.post.title | truncate(30) }}</a></span>
+        <span class="row-actions">
+          <form method="post" action="{{ url_for('delete_comment', comment_id=c.id) }}" class="inline"
+                onsubmit="return confirm('Delete this comment?');">
+            <input type="hidden" name="next" value="{{ url_for('admin_dashboard') }}">
+            <button class="linkish danger">delete</button>
+          </form>
+        </span>
+      </div>
+    {% else %}
+      <p class="muted">Nothing yet.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

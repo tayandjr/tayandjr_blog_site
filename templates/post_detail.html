@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block content %}
+<a class="back" href="{{ url_for('index') }}">&larr; all posts</a>
+
+<article class="card post">
+  <h1>{{ post.title }}</h1>
+  <p class="byline">
+    by {% for a in post.authors %}<a href="{{ url_for('user_detail', user_id=a.id) }}">{{ a.username }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+    &middot; {{ post.created_at | dt }}
+    {% if post.was_edited %}<span class="muted">(edited {{ post.updated_at | dt }})</span>{% endif %}
+  </p>
+
+  <div class="post-body">{{ post.content }}</div>
+
+  {% if can_edit_post(post) %}
+    <div class="actions">
+      <a class="btn btn-ghost" href="{{ url_for('edit_post', post_id=post.id) }}">Edit post</a>
+      <form method="post" action="{{ url_for('delete_post', post_id=post.id) }}" class="inline"
+            onsubmit="return confirm('Delete this post and all its comments?');">
+        <button class="btn btn-danger">Delete</button>
+      </form>
+    </div>
+  {% endif %}
+</article>
+
+<section id="comments" class="comments">
+  <h2>
+    {% if post.comments %}{{ post.comments | length }} comment{{ '' if post.comments | length == 1 else 's' }}{% else %}No comments yet{% endif %}
+  </h2>
+
+  {% for c in post.comments %}
+    <div class="comment" id="comment-{{ c.id }}">
+      <div class="avatar">{{ c.author.username[0] | upper }}</div>
+      <div class="comment-main">
+        <p class="byline">
+          <a href="{{ url_for('user_detail', user_id=c.author.id) }}"><strong>{{ c.author.username }}</strong></a>
+          &middot; {{ c.created_at | dt }}
+          {% if c.was_edited %}<span class="muted">(edited)</span>{% endif %}
+        </p>
+        <p class="comment-text">{{ c.content }}</p>
+        {% if can_edit_comment(c) %}
+          <div class="small-actions">
+            <a href="{{ url_for('edit_comment', comment_id=c.id) }}">edit</a>
+            <form method="post" action="{{ url_for('delete_comment', comment_id=c.id) }}" class="inline"
+                  onsubmit="return confirm('Delete this comment?');">
+              <button class="linkish danger">delete</button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+
+  <form class="card form comment-form" method="post" action="{{ url_for('add_comment', post_id=post.id) }}">
+    <h3>Leave a comment</h3>
+    {% if current_user.is_authenticated %}
+      <p class="muted">Commenting as <strong>{{ current_user.username }}</strong></p>
+    {% else %}
+      <label>Your name
+        <input name="username" value="{{ form.get('username', '') }}" placeholder="e.g. sam_k" required>
+      </label>
+    {% endif %}
+    <label>Comment
+      <textarea name="content" rows="4" placeholder="What did you think?" required>{{ form.get('content', '') }}</textarea>
+    </label>
+    <button class="btn">Post comment</button>
+  </form>
+</section>
+{% endblock %}

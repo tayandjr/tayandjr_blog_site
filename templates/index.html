@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Posts{% endblock %}
+
+{% block content %}
+<section class="hello">
+  <h1>Latest posts</h1>
+  <p class="muted">Thoughts, notes and whatever else is on our minds. Pull up a chair.</p>
+  <form class="search" method="get" action="{{ url_for('index') }}">
+    <input type="search" name="q" value="{{ q }}" placeholder="Search posts...">
+    <button class="btn btn-ghost">Search</button>
+    {% if q %}<a href="{{ url_for('index') }}" class="muted">clear</a>{% endif %}
+  </form>
+</section>
+
+{% if posts %}
+  {% for post in posts %}
+    <article class="card post-preview">
+      <h2><a href="{{ url_for('post_detail', post_id=post.id) }}">{{ post.title }}</a></h2>
+      <p class="byline">
+        by {% for a in post.authors %}<a href="{{ url_for('user_detail', user_id=a.id) }}">{{ a.username }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+        &middot; {{ post.created_at | dt }}
+      </p>
+      <p class="excerpt">{{ post.content | truncate(220) }}</p>
+      <div class="card-foot">
+        <a href="{{ url_for('post_detail', post_id=post.id) }}">
+          Read more &rarr;
+        </a>
+        <span class="muted">
+          {{ post.comments | length }} comment{{ '' if post.comments | length == 1 else 's' }}
+          {% if can_edit_post(post) %} &middot; <a href="{{ url_for('edit_post', post_id=post.id) }}">edit</a>{% endif %}
+        </span>
+      </div>
+    </article>
+  {% endfor %}
+{% else %}
+  <div class="card empty">
+    {% if q %}
+      <p>Nothing matched "{{ q }}". Try another word?</p>
+    {% else %}
+      <p>It's quiet in here... nobody has posted yet.</p>
+      <a class="btn" href="{{ url_for('new_post') }}">Write the first post</a>
+    {% endif %}
+  </div>
+{% endif %}
+{% endblock %}

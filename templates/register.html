@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+
+{% block content %}
+<form class="card form narrow" method="post">
+  <h1>Join in</h1>
+  <p class="muted">Already posted here as a guest? Sign up with that same name and your old posts and comments become yours.</p>
+  <label>Username
+    <input name="username" value="{{ form.get('username', '') }}" autocomplete="username" required autofocus>
+    <small>3-30 characters: letters, numbers, . - _</small>
+  </label>
+  <label>Password
+    <input type="password" name="password" autocomplete="new-password" required minlength="6">
+  </label>
+  <label>Password again
+    <input type="password" name="confirm" autocomplete="new-password" required minlength="6">
+  </label>
+  <div class="actions">
+    <button class="btn">Sign up</button>
+  </div>
+  <p class="muted">Have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+</form>
+{% endblock %}

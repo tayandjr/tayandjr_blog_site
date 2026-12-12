@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Edit comment{% endblock %}
+
+{% block content %}
+<a class="back" href="{{ url_for('post_detail', post_id=comment.post_id) }}#comment-{{ comment.id }}">&larr; back to the post</a>
+
+<form class="card form" method="post">
+  <h1>Edit comment</h1>
+  <p class="muted">On "{{ comment.post.title }}" &middot; by {{ comment.author.username }}</p>
+  <label>Comment
+    <textarea name="content" rows="5" required>{{ request.form.get('content', comment.content) }}</textarea>
+  </label>
+  <div class="actions">
+    <button class="btn">Save</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ user.username }}{% endblock %}
+
+{% block content %}
+<a class="back" href="{{ url_for('list_users') }}">&larr; everyone</a>
+
+<section class="card profile">
+  <div class="avatar huge">{{ user.username[0] | upper }}</div>
+  <div>
+    <h1>{{ user.username }}
+      {% if user.is_admin %}<span class="tag">admin</span>{% elif not user.is_registered %}<span class="tag tag-soft">guest</span>{% endif %}
+    </h1>
+    <p class="muted">Around since {{ user.created_at | dt('%B %Y') }}</p>
+    {% if can_manage_user(user) %}
+      <div class="actions">
+        <a class="btn btn-ghost" href="{{ url_for('edit_user', user_id=user.id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete_user', user_id=user.id) }}" class="inline"
+              onsubmit="return confirm('Delete {{ user.username }}? Their comments and solo posts go too.');">
+          <button class="btn btn-danger">Delete account</button>
+        </form>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<div class="two-col">
+  <section>
+    <h2>Posts</h2>
+    {% for post in user.posts %}
+      <div class="card mini">
+        <a href="{{ url_for('post_detail', post_id=post.id) }}"><strong>{{ post.title }}</strong></a>
+        <p class="muted">{{ post.created_at | dt }}{% if post.authors | length > 1 %} &middot; with
+          {% for a in post.authors if a.id != user.id %}{{ a.username }}{% if not loop.last %}, {% endif %}{% endfor %}{% endif %}</p>
+      </div>
+    {% else %}
+      <p class="muted">No posts yet.</p>
+    {% endfor %}
+  </section>
+
+  <section>
+    <h2>Comments</h2>
+    {% for c in user.comments %}
+      <div class="card mini">
+        <p>"{{ c.content | truncate(120) }}"</p>
+        <p class="muted">on <a href="{{ url_for('post_detail', post_id=c.post_id) }}#comment-{{ c.id }}">{{ c.post.title }}</a></p>
+      </div>
+    {% else %}
+      <p class="muted">No comments yet.</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

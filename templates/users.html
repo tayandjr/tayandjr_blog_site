@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}People{% endblock %}
+
+{% block content %}
+<section class="hello">
+  <h1>People</h1>
+  <p class="muted">Everyone who's written or commented here.</p>
+</section>
+
+<div class="people">
+  {% for u in users %}
+    <a class="card person" href="{{ url_for('user_detail', user_id=u.id) }}">
+      <div class="avatar big">{{ u.username[0] | upper }}</div>
+      <div>
+        <strong>{{ u.username }}</strong>
+        {% if u.is_admin %}<span class="tag">admin</span>{% elif not u.is_registered %}<span class="tag tag-soft">guest</span>{% endif %}
+        <p class="muted">{{ u.posts | length }} post{{ '' if u.posts | length == 1 else 's' }}, {{ u.comments | length }} comment{{ '' if u.comments | length == 1 else 's' }}</p>
+      </div>
+    </a>
+  {% else %}
+    <p class="muted">No one yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}
