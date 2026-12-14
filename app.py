@@ -59,7 +59,7 @@ def init_db():
         print(" * made an admin account -> admin / admin123 (change the password!)")
 
 
-# ---- helpers ----
+# ---- user add-ons ----
 def find_user(username):
     # so "Bob" and "bob" count as the same person
     return User.query.filter(func.lower(User.username) == username.strip().lower()).first()
