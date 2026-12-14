@@ -26,7 +26,7 @@ A small blog built with Flask. People can write posts (or upload them as .txt / 
 4. Start it:
 
    ```
-   python app.py
+   python app.py or flask run --debug
    ```
 
 5. Go to http://127.0.0.1:5000
